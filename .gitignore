@@ -1,0 +1,29 @@
+# Dados de compilação, credenciais e preferências locais
+.DS_Store
+.vscode/compile_commands.json
+.vscode/*.log
+__pycache__/
+*.py[cod]
+*.log
+*.bin
+*.elf
+*.hex
+*.map
+*.pem
+*.key
+.env
+.env.*
+secrets.h
+arduino_secrets.h
+/build/
+/.pio/
+/Historico_local/
+*.zip
+
+# Fotos brutas e mapas de protótipos anteriores ficam apenas no computador.
+# A versão pública revisada fica em docs/.
+/Montagem_com_fotos/
+/Protoboard/*.pdf
+/Protoboard/*.png
+/Capacitores_100uF_100nF.png
+/Ilustracao_dos_capacitores.txt

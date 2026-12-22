@@ -1,0 +1,159 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "ESP32 · Compilar arquivo aberto",
+      "type": "process",
+      "command": "/usr/bin/python3",
+      "args": [
+        "${workspaceFolder}/.vscode/esp32.py",
+        "compilar",
+        "${file}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      },
+      "detail": "⌘⇧B • Compile TesteUSB ou Alcance sem gravar.",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "ESP32 · Verificar os dois programas",
+      "type": "process",
+      "command": "/usr/bin/python3",
+      "args": [
+        "${workspaceFolder}/.vscode/esp32.py",
+        "verificar"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      },
+      "detail": "Compila TesteUSB e Alcance e atualiza o IntelliSense sem usar a porta USB."
+    },
+    {
+      "label": "ESP32 · Gravar TesteUSB e abrir monitor",
+      "type": "process",
+      "command": "/usr/bin/python3",
+      "args": [
+        "${workspaceFolder}/.vscode/esp32.py",
+        "gravar",
+        "TesteUSB"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      },
+      "detail": "ESP32 sozinho. Substitui o programa na placa e abre a serial a 115200 baud."
+    },
+    {
+      "label": "ESP32 · Gravar Alcance e abrir monitor",
+      "type": "process",
+      "command": "/usr/bin/python3",
+      "args": [
+        "${workspaceFolder}/.vscode/esp32.py",
+        "gravar",
+        "Alcance"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      },
+      "detail": "Intercomunicador com o rádio. Substitui o programa na placa."
+    },
+    {
+      "label": "ESP32 · Monitor serial",
+      "type": "process",
+      "command": "/usr/bin/python3",
+      "args": [
+        "${workspaceFolder}/.vscode/esp32.py",
+        "monitor"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      },
+      "detail": "115200 baud • Ctrl+C para encerrar. Não grava."
+    },
+    {
+      "label": "ESP32 · Listar portas USB",
+      "type": "process",
+      "command": "/usr/bin/python3",
+      "args": [
+        "${workspaceFolder}/.vscode/esp32.py",
+        "portas"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label": "ESP32 · Abrir guia com bateria",
+      "type": "process",
+      "command": "/usr/bin/open",
+      "args": [
+        "${workspaceFolder}/docs/ESP32_com_bateria.pdf"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "showReuseMessage": false
+      },
+      "detail": "Mapa dos jumpers, capacitores, B-68, MT3608 e modos de alimentação."
+    }
+  ]
+}

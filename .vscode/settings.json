@@ -1,0 +1,22 @@
+{
+  "files.associations": {
+    "*.ino": "cpp"
+  },
+  "C_Cpp.default.cppStandard": "gnu++20",
+  "C_Cpp.default.compilerPath": "${env:HOME}/Library/Arduino15/packages/esp32/tools/esp-x32/2610/bin/xtensa-esp32-elf-g++",
+  "C_Cpp.default.compileCommands": [
+    "${workspaceFolder}/.vscode/compile_commands.json"
+  ],
+  "C_Cpp.default.includePath": [
+    "${env:HOME}/Library/Arduino15/packages/esp32/hardware/esp32/3.3.13/cores/esp32",
+    "${env:HOME}/Library/Arduino15/packages/esp32/hardware/esp32/3.3.13/variants/doitESP32devkitV1",
+    "${env:HOME}/Library/Arduino15/packages/esp32/hardware/esp32/3.3.13/libraries/SPI/src",
+    "${env:HOME}/Library/Arduino15/packages/esp32/tools/esp32-libs/3.3.13/dio_qspi/include",
+    "${env:HOME}/Library/Arduino15/packages/esp32/tools/esp32-libs/3.3.13/include/**",
+    "${env:HOME}/Documents/Arduino/libraries/RF24"
+  ],
+  "C_Cpp.default.defines": ["ARDUINO=10607", "ARDUINO_ARCH_ESP32", "ESP32"],
+  "files.exclude": {
+    ".vscode/compile_commands.json": true
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "folders": [
+    { "name": "ESP32 · Intercomunicador", "path": "." }
+  ],
+  "settings": {
+    "workbench.colorCustomizations": {
+      "activityBar.activeBackground": "#38677d",
+      "activityBar.activeBorder": "#e7e7e7",
+      "activityBar.background": "#38677d",
+      "activityBar.foreground": "#e7e7e7",
+      "activityBar.inactiveForeground": "#e7e7e799",
+      "activityBarBadge.background": "#421e36",
+      "activityBarBadge.foreground": "#e7e7e7",
+      "activityBarTop.activeBackground": "#38677d",
+      "activityBarTop.activeBorder": "#e7e7e7",
+      "activityBarTop.background": "#38677d",
+      "activityBarTop.foreground": "#e7e7e7",
+      "activityBarTop.inactiveForeground": "#e7e7e799",
+      "commandCenter.border": "#e7e7e799",
+      "commandCenter.foreground": "#e7e7e7",
+      "sash.hoverBorder": "#38677d",
+      "statusBar.background": "#284a5a",
+      "statusBar.debuggingBackground": "#284a5a",
+      "statusBar.debuggingForeground": "#e7e7e7",
+      "statusBar.foreground": "#e7e7e7",
+      "statusBar.inactiveBackground": "#284a5a",
+      "statusBarItem.hoverBackground": "#38677d",
+      "statusBarItem.remoteBackground": "#160a12",
+      "statusBarItem.remoteForeground": "#e7e7e7",
+      "titleBar.activeBackground": "#284a5a",
+      "titleBar.activeForeground": "#e7e7e7",
+      "titleBar.inactiveBackground": "#284a5a99",
+      "titleBar.inactiveForeground": "#e7e7e799"
+    },
+    "peacock.color": "#284a5a"
+  }
+}
