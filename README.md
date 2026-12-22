@@ -47,7 +47,8 @@ Abra o espaço de trabalho e use **Terminal → Executar Tarefa**. Na primeira e
 
 | Tarefa com prefixo ESP32 | Resultado |
 | --- | --- |
-| Abrir guia com bateria | Abre o PDF local com as fotos e os pontos de conexão. |
+| Abrir guia com bateria | Mostra no VS Code o PDF de seis páginas com a bateria, o B-68 e o MT3608. |
+| Abrir guia por USB | Mostra no VS Code o PDF de quatro páginas para o teste com alimentação USB. |
 | Verificar os dois programas | Compila os dois programas e atualiza o IntelliSense, sem gravar. |
 | Compilar arquivo aberto | Compila `TesteUSB.ino` ou `Alcance.ino` com **⌘⇧B**. |
 | Gravar TesteUSB e abrir monitor | Substitui o programa por um teste da serial e do botão BOOT. |

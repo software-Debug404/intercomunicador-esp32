@@ -146,6 +146,8 @@
       "type": "process",
       "command": "/usr/bin/open",
       "args": [
+        "-a",
+        "Visual Studio Code",
         "${workspaceFolder}/docs/ESP32_com_bateria.pdf"
       ],
       "problemMatcher": [],
@@ -153,7 +155,23 @@
         "reveal": "silent",
         "showReuseMessage": false
       },
-      "detail": "Mapa dos jumpers, capacitores, B-68, MT3608 e modos de alimentação."
+      "detail": "Abre no VS Code o mapa dos nove jumpers, capacitores, B-68 e MT3608."
+    },
+    {
+      "label": "ESP32 · Abrir guia por USB",
+      "type": "process",
+      "command": "/usr/bin/open",
+      "args": [
+        "-a",
+        "Visual Studio Code",
+        "${workspaceFolder}/docs/ESP32_por_USB.pdf"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "showReuseMessage": false
+      },
+      "detail": "Abre no VS Code o guia dos nove jumpers para alimentação via USB."
     }
   ]
 }
