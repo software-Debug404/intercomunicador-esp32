@@ -6,13 +6,14 @@
 #include <Arduino.h>
 #include <SPI.h>
 #include <RF24.h>
+#include <ctype.h>
 #include <esp_random.h>
 
 constexpr uint8_t PINO_CE = 27, PINO_CSN = 26;
 constexpr uint8_t PINO_SCK = 25, PINO_MISO = 32, PINO_MOSI = 33;
 constexpr uint8_t BOOT_PLACA = 0, BOTAO_EXTRA = 14;
 constexpr uint8_t LED_AVISO = 2;    // LED integrado, se disponível. Veja as opções em Montagem.md.
-constexpr bool CAMPO_AO_LIGAR = true;
+constexpr bool CAMPO_AO_LIGAR = false;
 constexpr uint8_t CANAL = 76;        // 2476 MHz. Usar o mesmo canal nas duas pontas.
 constexpr uint8_t ENDERECO[5] = {0xC7, 0x96, 0x2D, 0x5B, 0x3A};
 constexpr uint32_t AVISO = 0x53494E32, TESTE = 0x54455332;
@@ -27,7 +28,7 @@ static_assert(sizeof(Pacote) == 12, "O tamanho deve ser igual nas duas placas.")
 static_assert(AMOSTRAS > 0 && AMOSTRAS <= 32, "A mascara usa 32 bits.");
 
 uint32_t contador = 0, sessaoTx = 0, sessaoRx = 0, vistos = 0;
-uint32_t ultimaMudanca = 0, inicioLed = 0, ultimoTeste = 0;
+uint32_t ultimaMudanca = 0, inicioLed = 0;
 uint16_t duracaoLed = 0;
 bool anterior = false, estavel = false, emTeste = false;
 uint8_t enviados = 0, confirmados = 0, falhasLocais = 0, recebidos = 0;
@@ -62,15 +63,46 @@ void potencia(bool campo) {
   Serial.println(campo ? "CAMPO | PA_MAX" : "BANCADA | PA_MIN");
 }
 
-void enviar(uint32_t tipo, uint32_t sessao, uint32_t numero) {
-  const Pacote p{tipo, sessao, numero};
+void iniciarTeste() {
+  enviados = confirmados = falhasLocais = 0;
+  sessaoTx = esp_random();
+  emTeste = true;
+  Serial.printf("TESTE %08lX | %u amostras\n", (unsigned long)sessaoTx, (unsigned)AMOSTRAS);
+}
+
+void terminarTeste(bool cancelado) {
+  emTeste = false;
+  Serial.printf("%s %08lX | ACK=%u/%u | sem ACK=%u | falhas locais=%u\n",
+                cancelado ? "CANCELADO" : "FIM", (unsigned long)sessaoTx,
+                (unsigned)confirmados, (unsigned)enviados,
+                (unsigned)(enviados - confirmados - falhasLocais), (unsigned)falhasLocais);
+}
+
+void enviar(uint32_t tipo) {
+  // Um intervalo para todos os pedidos, inclusive após falha ou cancelamento.
+  static uint32_t ultimoEnvio = 0;
+  static bool jaEnviou = false, informouLimite = false;
+  if (jaEnviou && (uint32_t)(millis() - ultimoEnvio) < INTERVALO_MS) {
+    // A série ativa consulta o relógio a cada volta. Só avise sobre pedidos manuais.
+    if (!emTeste && !informouLimite) {
+      Serial.println("Pedido descartado. Aguarde 1 s entre envios.");
+      informouLimite = true;
+    }
+    return;
+  }
+
+  if (tipo == TESTE && !emTeste) iniciarTeste();
+  const uint32_t numero = tipo == TESTE ? ++enviados : ++contador;
+  const Pacote p{tipo, tipo == TESTE ? sessaoTx : 0, numero};
   radio.stopListening(ENDERECO);
   radio.clearStatusFlags();
   // Um envio com ACK. Limite local caso a linha CE ou a fonte falhe.
   const bool iniciou = radio.startWrite(&p, sizeof(p), false);
-  const uint32_t inicio = millis();
+  ultimoEnvio = millis();
+  jaEnviou = true;
+  informouLimite = false;
   uint8_t flags = 0;
-  while (iniciou && (uint32_t)(millis() - inicio) < LIMITE_TX_MS) {
+  while (iniciou && (uint32_t)(millis() - ultimoEnvio) < LIMITE_TX_MS) {
     flags = radio.update() & (RF24_TX_DS | RF24_TX_DF);
     if (flags) break;
     delay(1);
@@ -87,6 +119,7 @@ void enviar(uint32_t tipo, uint32_t sessao, uint32_t numero) {
   if (tipo == TESTE) {
     if (ok) ++confirmados;
     if (!ok && !semAck) ++falhasLocais;
+    if (enviados == AMOSTRAS) terminarTeste(false);
   }
 }
 
@@ -116,14 +149,6 @@ void receber() {
   }
 }
 
-void terminarTeste(bool cancelado) {
-  emTeste = false;
-  Serial.printf("%s %08lX | ACK=%u/%u | sem ACK=%u | falhas locais=%u\n",
-                cancelado ? "CANCELADO" : "FIM", (unsigned long)sessaoTx,
-                (unsigned)confirmados, (unsigned)enviados,
-                (unsigned)(enviados - confirmados - falhasLocais), (unsigned)falhasLocais);
-}
-
 void setup() {
   Serial.begin(115200);
   pinMode(BOOT_PLACA, INPUT_PULLUP);
@@ -145,7 +170,7 @@ void setup() {
   radio.openReadingPipe(0, ENDERECO);
   potencia(CAMPO_AO_LIGAR);
   Serial.printf("Radio local OK | 250 kbps | canal %u\n", (unsigned)CANAL);
-  Serial.println("B bancada | C campo | S ou BOOT aviso | T 20 testes | X cancelar");
+  Serial.println("B bancada | C campo | S ou BOOT aviso | T 20 testes | X cancelar | intervalo 1 s");
 }
 
 void loop() {
@@ -154,32 +179,20 @@ void loop() {
     digitalWrite(LED_AVISO, LOW);
     duracaoLed = 0;
   }
-  bool aviso = apertou();
-  if (Serial.available()) {
-    const int c = Serial.read();
-    if (c == 's' || c == 'S') aviso = true;
-    if (emTeste) {
-      if (c == 'x' || c == 'X') terminarTeste(true);
-      if (c == 'c' || c == 'C' || c == 'b' || c == 'B' || c == 't' || c == 'T')
-        Serial.println("Teste em andamento. Digite X para interromper.");
-    } else if (c == 'b' || c == 'B') {
-      potencia(false);
-    } else if (c == 'c' || c == 'C') {
-      potencia(true);
-    } else if (c == 't' || c == 'T') {
-      enviados = confirmados = falhasLocais = 0;
-      sessaoTx = esp_random();
-      emTeste = true;
-      Serial.printf("TESTE %08lX | %u amostras\n", (unsigned long)sessaoTx, (unsigned)AMOSTRAS);
-    }
-  }
-  if (aviso) {
+  const int comando = Serial.available() ? toupper(Serial.read()) : -1;
+  if (apertou() || comando == 'S') {
     if (emTeste) terminarTeste(true);
-    enviar(AVISO, 0, ++contador);
-  } else if (emTeste && (!enviados || (uint32_t)(millis() - ultimoTeste) >= INTERVALO_MS)) {
-    ultimoTeste = millis();
-    enviar(TESTE, sessaoTx, ++enviados);
-    if (enviados == AMOSTRAS) terminarTeste(false);
+    enviar(AVISO);
+  } else if (emTeste && comando == 'X') {
+    terminarTeste(true);
+  } else if (emTeste) {
+    if (comando == 'B' || comando == 'C' || comando == 'T')
+      Serial.println("Teste em andamento. Digite X para interromper.");
+    enviar(TESTE);
+  } else if (comando == 'T') {
+    enviar(TESTE);
+  } else if (comando == 'B' || comando == 'C') {
+    potencia(comando == 'C');
   }
   delay(1);
 }

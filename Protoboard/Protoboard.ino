@@ -17,6 +17,7 @@ constexpr uint8_t LED_AVISO = 2;     // LED integrado ativo em HIGH em parte das
 RF24 radio(PINO_CE, PINO_CSN, 4000000);
 constexpr uint8_t ENDERECO[5] = {0xC7, 0x96, 0x2D, 0x5B, 0x3A};
 constexpr uint32_t ASSINATURA = 0x53494E31;
+constexpr uint32_t INTERVALO_MS = 1000, LIMITE_TX_MS = 80;
 struct Aviso {
   uint32_t tipo;
   uint32_t numero;
@@ -42,14 +43,27 @@ bool apertou() {
 }
 
 void enviar() {
+  // Descarte pedidos repetidos sem atrasar a recepção, mesmo após uma falha.
+  static uint32_t ultimoEnvio = 0;
+  static bool jaEnviou = false, informouLimite = false;
+  if (jaEnviou && (uint32_t)(millis() - ultimoEnvio) < INTERVALO_MS) {
+    if (!informouLimite) {
+      Serial.println("Pedido descartado. Aguarde 1 s entre envios.");
+      informouLimite = true;
+    }
+    return;
+  }
+
   Aviso sinal{ASSINATURA, ++contador};
   radio.stopListening(ENDERECO);
   // Limite a espera para voltar ao loop mesmo se CE ou a alimentação falharem.
   radio.clearStatusFlags();
   const bool iniciou = radio.startWrite(&sinal, sizeof(sinal), false);
-  const uint32_t inicio = millis();
+  ultimoEnvio = millis();
+  jaEnviou = true;
+  informouLimite = false;
   uint8_t resultado = 0;
-  while (iniciou && millis() - inicio < 80) {
+  while (iniciou && (uint32_t)(millis() - ultimoEnvio) < LIMITE_TX_MS) {
     resultado = radio.update() & (RF24_TX_DS | RF24_TX_DF);
     if (resultado) break;
     delay(1);

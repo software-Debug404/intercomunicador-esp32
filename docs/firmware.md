@@ -20,24 +20,32 @@ Use [TesteUSB](../TesteUSB/TesteUSB.ino) para conferir uma placa sozinha. Use [A
 
 1. Com tudo desligado, encaixe o HW-237 no YL-105 e rosqueie a antena. Confira os sinais da tabela e deixe IRQ livre.
 2. Grave o mesmo [Alcance.ino](../Alcance/Alcance.ino) nas duas placas com **ESP32 · Gravar Alcance e abrir monitor**. Se houver várias portas, escolha a da placa desejada.
-3. Em cada monitor, procure `Radio local OK | 250 kbps | canal 76`. Após cada reinício, envie `B` às duas placas e confira `BANCADA | PA_MIN`.
+3. Em cada monitor, confira `BANCADA | PA_MIN` e `Radio local OK | 250 kbps | canal 76`. O comando `B` indicado nos guias em PDF é opcional após o reinício.
 4. Envie `S` no monitor de uma das placas. Procure `ACK recebido` na origem e `aviso recebido` no destino. O GPIO 2 do receptor fica em nível alto por um segundo. Sem LED nesse pino, confira pela serial. Repita no sentido inverso.
 
 | YL-105 | CE | CSN | SCK | MO (MOSI) | MI (MISO) |
 | --- | --- | --- | --- | --- | --- |
 | ESP32 | D27 | D26 | D25 | D33 | D32 |
 
-Por padrão, `CAMPO_AO_LIGAR = true` inicia o modo de campo. Para iniciar em bancada, altere para `false` e grave novamente. Use a potência permitida para o módulo e a antena no local de operação.
+Com `CAMPO_AO_LIGAR = false`, cada reinício restaura a potência mínima. Se precisar do modo de campo, use `C` somente quando a potência for permitida para o módulo e a antena no local de operação.
 
 | Comando em Alcance | Efeito |
 | --- | --- |
 | `B` | Seleciona a potência mínima para a bancada. |
 | `C` | Seleciona a potência máxima configurável no rádio. |
-| `S` ou toque em **BOOT** | Envia um aviso. Se houver um teste em curso, cancela a série antes do aviso. |
+| `S` ou toque em **BOOT** | Cancela a série em curso e tenta enviar um aviso. Manter o botão pressionado não repete o aviso. |
 | `T` | Inicia uma série de 20 amostras, com intervalo de um segundo. As amostras não acionam o LED. |
 | `X` | Interrompe a série e mostra o resultado parcial. |
 
 Durante uma série, interrompa com `X` antes de usar `B`, `C` ou `T`. O monitor aceita letras minúsculas.
+
+### Intervalo entre envios
+
+O primeiro envio pode sair assim que a placa estiver pronta. Depois, cada placa espera **pelo menos um segundo** entre o início de dois envios, contando avisos e amostras juntos. O rádio ainda pode repetir um pacote para obter a confirmação (ACK). Uma falha, uma troca de potência ou o cancelamento da série não liberam um novo envio antes do prazo.
+
+Pedidos antecipados pelo botão, por `S` ou por `T` são descartados sem entrar em fila. O monitor informa o descarte uma vez por intervalo. A placa continua ouvindo o rádio e aceita `X` durante a espera.
+
+Por exemplo, se você pressionar **BOOT** logo após uma amostra, a série será cancelada. Se aparecer `Pedido descartado`, aguarde um segundo e pressione novamente para enviar o aviso.
 
 ## Medir a comunicação
 

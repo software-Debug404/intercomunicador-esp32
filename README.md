@@ -1,6 +1,8 @@
 # Intercomunicador de avisos com ESP32
 
-Dois ESP32 trocam avisos por rádio nRF24L01+ PA/LNA. Um toque em **BOOT** envia um pacote. A outra unidade informa a chegada pela serial e aciona o GPIO 2 por um segundo. Os dois pontos usam o mesmo programa e podem enviar e receber. O projeto transmite sinais, sem áudio.
+Dois ESP32 trocam avisos por rádio nRF24L01+ PA/LNA. Um toque em **BOOT** envia um aviso. A outra unidade informa a chegada pela serial e aciona o GPIO 2 por um segundo. Os dois pontos usam o mesmo programa e podem enviar e receber. O projeto transmite sinais, sem áudio.
+
+O rádio inicia na potência mínima. **Aguarde um segundo entre envios na mesma placa.** Pedidos antecipados são descartados, inclusive se o envio anterior falhou. A placa continua recebendo avisos durante o intervalo.
 
 **[Guia com bateria (PDF)](docs/ESP32_com_bateria.pdf)** · [Somente USB (PDF)](docs/ESP32_por_USB.pdf) · [Peças e ligações](Montagem.md) · [Programação e testes](docs/firmware.md)
 
@@ -13,7 +15,7 @@ Dois ESP32 trocam avisos por rádio nRF24L01+ PA/LNA. Um toque em **BOOT** envia
 
 1. **Uma placa e um cabo USB de dados.** Abra [ESP32.code-workspace](ESP32.code-workspace) no VS Code. Use [TesteUSB.ino](TesteUSB/TesteUSB.ino) com o ESP32 sozinho. A 115200 baud, envie `S` e confira a resposta `S recebido pelo ESP32.`
 2. **Uma placa e um rádio.** Siga o [mapa dos nove jumpers](docs/ESP32_por_USB.pdf). Confira a alimentação antes de encaixar o HW-237 no YL-105. Rosqueie a antena. Grave [Alcance.ino](Alcance/Alcance.ino) e procure `Radio local OK`.
-3. **Duas unidades.** Grave o mesmo `Alcance.ino` nas duas. Envie `B` em cada monitor após o reinício para testar em bancada. Envie `S` de um lado e verifique a confirmação e a recepção. Com `T`, faça uma série de 20 amostras. Veja [como interpretar o teste](docs/firmware.md).
+3. **Duas unidades.** Grave o mesmo `Alcance.ino` nas duas. Confira `BANCADA | PA_MIN` em cada monitor. Envie `S` de um lado e verifique a confirmação e a recepção. Aguarde um segundo e envie `T` para testar com 20 amostras. Veja [como interpretar o teste](docs/firmware.md).
 4. **Uso portátil.** Depois do teste USB, siga as páginas 5 e 6 do [guia da bateria](docs/ESP32_com_bateria.pdf). As placas B-68 e MT3608 precisam de fios ou conectores instalados.
 
 ## Ambiente de desenvolvimento
@@ -40,6 +42,8 @@ Para compilar sem conectar a placa, execute estes comandos na raiz do projeto.
 arduino-cli compile --fqbn esp32:esp32:esp32doit-devkit-v1:UploadSpeed=115200 TesteUSB
 arduino-cli compile --fqbn esp32:esp32:esp32doit-devkit-v1:UploadSpeed=115200 Alcance
 ```
+
+Para testar a lógica dos três programas de rádio sem conectar as placas, execute [`./tests/testar.sh`](tests/testar.sh) na raiz do projeto com um compilador C++17. A simulação verifica os intervalos, o botão, a recepção, as falhas e o cancelamento de séries. O alcance e a interferência precisam de medições físicas.
 
 ### Atalhos e tarefas no VS Code
 
